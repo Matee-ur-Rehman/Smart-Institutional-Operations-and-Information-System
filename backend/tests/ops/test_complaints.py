@@ -42,7 +42,7 @@ def test_parent_cannot_file_about_someone_elses_child(client, world, h):
     assert client.post(URL, json=body(world, student_id=str(world.st_b1.id)), headers=h(world.pu_a)).status_code == 404
 
 
-@pytest.mark.parametrize("who", ["su_a1", "tu_a", "admin"])
+@pytest.mark.parametrize("who", ["tu_a", "admin"])
 def test_only_parents_submit(client, world, h, who):
     assert client.post(URL, json=body(world), headers=h(getattr(world, who))).status_code == 403
 
@@ -75,8 +75,8 @@ def test_parent_cannot_change_status_or_priority(client, world, h, ticket):
     assert client.get(f"{URL}/{ticket['id']}", headers=h(world.pu_a)).json()["status"] == "open"
 
 
-@pytest.mark.parametrize("who", ["tu_a", "su_a1"])
-def test_teachers_and_students_cannot_read_tickets(client, world, h, ticket, who):
+@pytest.mark.parametrize("who", ["tu_a"])
+def test_teachers_cannot_read_tickets(client, world, h, ticket, who):
     assert client.get(f"{URL}/{ticket['id']}", headers=h(getattr(world, who))).status_code == 403
     assert client.get(f"{URL}/summary", headers=h(getattr(world, who))).status_code == 403
 

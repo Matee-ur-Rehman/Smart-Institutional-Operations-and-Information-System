@@ -85,7 +85,7 @@ def test_draft_exams_are_hidden_from_everyone_but_admin(client, world, h):
     ).json()
     assert draft["status"] == "draft"
     assert client.get(f"{EXAMS}/{draft['id']}", headers=h(world.admin)).status_code == 200
-    for who in (world.tu_a, world.su_a1, world.pu_a):
+    for who in (world.tu_a, world.pu_a):
         assert client.get(f"{EXAMS}/{draft['id']}", headers=h(who)).status_code == 404
         assert client.get(EXAMS, headers=h(who)).json()["items"] == []
 
@@ -112,9 +112,7 @@ def test_passing_marks_cannot_exceed_total(client, world, h, setup):
 
 def test_schedule_visibility_follows_section(client, world, h, setup):
     url = f"{EXAMS}/{setup['exam']['id']}/schedules"
-    assert len(client.get(url, headers=h(world.su_a1)).json()) == 2
     assert len(client.get(url, headers=h(world.pu_a)).json()) == 2
-    assert client.get(url, headers=h(world.su_b1)).json() == []
     assert client.get(url, headers=h(world.pu_b)).json() == []
     assert len(client.get(url, headers=h(world.admin)).json()) == 2
 
@@ -161,8 +159,8 @@ def test_teacher_who_does_not_teach_the_subject_is_refused(client, world, h, set
     assert client.get(f"/api/v1/exam-schedules/{setup['english']['id']}/marks", headers=h(world.tu_b)).status_code == 403
 
 
-@pytest.mark.parametrize("who", ["su_a1", "pu_a"])
-def test_students_and_parents_cannot_touch_marks(client, world, h, setup, who):
+@pytest.mark.parametrize("who", ["pu_a"])
+def test_parents_cannot_touch_marks(client, world, h, setup, who):
     sid = setup["english"]["id"]
     assert put_marks(client, h(getattr(world, who)), sid, [{"student_id": str(world.st_a1.id), "marks_obtained": 99}]).status_code == 403
     assert client.get(f"/api/v1/exam-schedules/{sid}/marks", headers=h(getattr(world, who))).status_code == 403
@@ -213,7 +211,6 @@ def test_results_are_hidden_until_published(client, world, h, setup):
     url = f"/api/v1/results/students/{world.st_a1.id}"
     assert client.get(url, params={"exam_id": setup["exam"]["id"]}, headers=h(world.pu_a)).status_code == 404
     assert client.get(url, headers=h(world.pu_a)).json()["results"] == []
-    assert client.get(url, headers=h(world.su_a1)).json()["results"] == []
     admin_view = client.get(url, params={"exam_id": setup["exam"]["id"]}, headers=h(world.admin))
     assert admin_view.status_code == 200
 
@@ -233,16 +230,15 @@ def test_publish_computes_grades_and_positions(client, world, h, notes, setup):
     subjects = {s["subject_name"]: s for s in a1["subjects"]}
     assert subjects["English"]["grade"] == "A" and subjects["Mathematics"]["percentage"] == 80
 
-    a2 = client.get(f"/api/v1/results/students/{world.st_a2.id}", headers=h(world.su_a2)).json()["results"][0]["result"]
+    a2 = client.get(f"/api/v1/results/students/{world.st_a2.id}", headers=h(world.admin)).json()["results"][0]["result"]
     assert a2["total_obtained"] == 30 and a2["percentage"] == 20 and a2["grade"] == "F"
     assert a2["passed"] is False and a2["position"] == 2
     maths = {s["subject_name"]: s for s in a2["subjects"]}["Mathematics"]
     assert maths["status"] == "absent" and maths["grade"] == "ABS" and maths["marks_obtained"] is None
 
     # section A is told, section B is not
-    for user in (world.su_a1, world.su_a2, world.pu_a):
-        assert len(notes(user, "marks")) == 1
-    assert notes(world.su_b1, "marks") == [] and notes(world.pu_b, "marks") == []
+    assert len(notes(world.pu_a, "marks")) == 1
+    assert notes(world.pu_b, "marks") == []
 
 
 def test_publish_twice_and_empty_exam_are_refused(client, world, h, setup):
@@ -255,7 +251,7 @@ def test_publish_twice_and_empty_exam_are_refused(client, world, h, setup):
     assert client.post(f"{EXAMS}/{empty['id']}/publish-results", headers=h(world.admin)).status_code == 400
 
 
-@pytest.mark.parametrize("who", ["tu_a", "su_a1", "pu_a"])
+@pytest.mark.parametrize("who", ["tu_a", "pu_a"])
 def test_only_admin_publishes(client, world, h, setup, who):
     assert client.post(f"{EXAMS}/{setup['exam']['id']}/publish-results", headers=h(getattr(world, who))).status_code == 403
 
@@ -275,11 +271,9 @@ def test_nobody_reads_another_familys_results(client, world, h, setup):
     client.post(f"{EXAMS}/{setup['exam']['id']}/publish-results", headers=h(world.admin))
     url = f"/api/v1/results/students/{world.st_a1.id}"
     assert client.get(url, headers=h(world.pu_b)).status_code == 404   # parent of another child
-    assert client.get(url, headers=h(world.su_a2)).status_code == 404  # classmate
-    assert client.get(url, headers=h(world.su_b1)).status_code == 404  # other section
     assert client.get(url, headers=h(world.tu_b)).status_code == 404   # teacher with no sections
     assert client.get(url, headers=h(world.tu_a)).status_code == 200   # teaches the section
-    assert client.get(url, headers=h(world.su_a1)).status_code == 200  # the student themselves
+    assert client.get(url, headers=h(world.pu_a)).status_code == 200   # the student's own parent
 
 
 def test_section_results(client, world, h, setup):
@@ -307,7 +301,7 @@ def test_incomplete_results_have_no_pass_verdict(client, world, h, setup):
 
 # ---------------------------------------------------------------- grade scale
 def test_grade_scale_readable_by_everyone_writable_by_admin(client, world, h, setup):
-    for who in (world.tu_a, world.su_a1, world.pu_a):
+    for who in (world.tu_a, world.pu_a):
         assert len(client.get("/api/v1/grade-scales", headers=h(who)).json()) == len(GRADES)
         assert client.put("/api/v1/grade-scales", json={"bands": GRADES}, headers=h(who)).status_code == 403
 

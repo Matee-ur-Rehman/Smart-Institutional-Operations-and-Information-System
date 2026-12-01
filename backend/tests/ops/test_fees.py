@@ -161,7 +161,7 @@ def test_paid_invoice_accepts_no_more_money(client, world, h, fees):
 def test_only_admin_records_payments(client, world, h, fees):
     inv = make_invoice(client, world, h)
     body = {"amount": 100, "payment_date": day(0), "method": "cash"}
-    for who in (world.pu_a, world.tu_a, world.su_a1):
+    for who in (world.pu_a, world.tu_a):
         assert client.post(f"{BASE}/fee-invoices/{inv['id']}/payments", json=body, headers=h(who)).status_code == 403
 
 
@@ -250,8 +250,8 @@ def test_parent_cannot_open_another_childs_invoice_or_statement(client, world, h
     assert client.get(url, headers=h(world.pu_b)).status_code == 404
 
 
-@pytest.mark.parametrize("who", ["su_a1", "tu_a"])
-def test_students_and_teachers_never_see_fees(client, world, h, fees, who):
+@pytest.mark.parametrize("who", ["tu_a"])
+def test_teachers_never_see_fees(client, world, h, fees, who):
     inv = make_invoice(client, world, h)
     headers = h(getattr(world, who))
     assert client.get(f"{BASE}/fee-invoices", headers=headers).status_code == 403

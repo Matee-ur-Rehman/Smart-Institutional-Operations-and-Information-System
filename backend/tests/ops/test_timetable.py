@@ -55,7 +55,7 @@ def test_period_validation(client, world, h, periods):
 
 
 def test_everyone_can_read_periods(client, world, h, periods):
-    for who in (world.tu_a, world.su_a1, world.pu_a):
+    for who in (world.tu_a, world.pu_a):
         assert len(client.get(f"{BASE}/period-definitions", headers=h(who)).json()) == 3
 
 
@@ -112,7 +112,7 @@ def test_day_of_week_is_validated(client, world, h, periods):
         )
 
 
-@pytest.mark.parametrize("who", ["tu_a", "su_a1", "pu_a"])
+@pytest.mark.parametrize("who", ["tu_a", "pu_a"])
 def test_only_admin_edits_the_timetable(client, world, h, periods, slot, who):
     headers = h(getattr(world, who))
     assert client.post(f"{BASE}/timetable-slots", json=slot_body(world, periods, day=2), headers=headers).status_code == 403
@@ -130,15 +130,15 @@ def test_move_and_delete_a_lesson(client, world, h, periods, slot):
 
 
 # ---------------------------------------------------------------- reading
-def test_student_reads_own_timetable(client, world, h, slot):
-    mine = client.get(f"{BASE}/timetable/me", headers=h(world.su_a1)).json()
+def test_timetable_me_is_for_teachers_only(client, world, h, slot):
+    mine = client.get(f"{BASE}/timetable/me", headers=h(world.tu_a)).json()
     assert [s["id"] for s in mine["slots"]] == [slot["id"]] and len(mine["periods"]) == 3
-    assert client.get(f"{BASE}/timetable/me", headers=h(world.su_b1)).json()["slots"] == []
+    assert client.get(f"{BASE}/timetable/me", headers=h(world.tu_b)).json()["slots"] == []
+    assert client.get(f"{BASE}/timetable/me", headers=h(world.pu_a)).status_code == 403
 
 
-def test_student_cannot_read_another_sections_timetable(client, world, h, slot):
-    assert client.get(f"{BASE}/timetable/sections/{world.section_a.id}", headers=h(world.su_a2)).status_code == 200
-    assert client.get(f"{BASE}/timetable/sections/{world.section_a.id}", headers=h(world.su_b1)).status_code == 404
+def test_parent_can_read_their_childs_section_timetable(client, world, h, slot):
+    assert client.get(f"{BASE}/timetable/sections/{world.section_a.id}", headers=h(world.pu_a)).status_code == 200
 
 
 def test_parent_reads_only_their_childs_timetable(client, world, h, slot):
@@ -153,7 +153,7 @@ def test_teacher_timetable_is_private_to_that_teacher(client, world, h, slot):
     assert client.get(f"{BASE}/timetable/teachers/{world.t_a.id}", headers=h(world.tu_a)).status_code == 200
     assert client.get(f"{BASE}/timetable/teachers/{world.t_b.id}", headers=h(world.tu_a)).status_code == 403
     assert client.get(f"{BASE}/timetable/teachers/{world.t_a.id}", headers=h(world.admin)).status_code == 200
-    assert client.get(f"{BASE}/timetable/teachers/{world.t_a.id}", headers=h(world.su_a1)).status_code == 403
+    assert client.get(f"{BASE}/timetable/teachers/{world.t_a.id}", headers=h(world.pu_a)).status_code == 403
 
 
 def test_teacher_with_no_sections_cannot_read_a_section_timetable(client, world, h, slot):

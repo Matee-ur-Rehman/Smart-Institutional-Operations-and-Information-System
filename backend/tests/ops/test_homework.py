@@ -34,18 +34,15 @@ def test_teacher_creates_homework_and_section_is_notified(client, world, h, note
     assert hw["subject_name"] == "English"
     assert hw["status"] == "published"
     assert hw["has_attachment"] is False
-    # students of section A and the parent of A1 are told; nobody from section B is
-    assert len(notes(world.su_a1, "homework")) == 1
-    assert len(notes(world.su_a2, "homework")) == 1
+    # the parent of A1 is told; nobody from section B is
     assert len(notes(world.pu_a, "homework")) == 1
-    assert notes(world.su_b1) == []
     assert notes(world.pu_b) == []
 
 
 def test_draft_homework_notifies_nobody(client, world, h, notes):
     r = client.post(URL, json=payload(world, status="draft"), headers=h(world.tu_a))
     assert r.status_code == 201
-    assert notes(world.su_a1) == []
+    assert notes(world.pu_a) == []
 
 
 def test_teacher_cannot_create_for_subject_they_do_not_teach(client, world, h):
@@ -73,8 +70,8 @@ def test_admin_needs_an_assigned_teacher(client, world, h):
     assert r.status_code == 400
 
 
-@pytest.mark.parametrize("who", ["su_a1", "pu_a"])
-def test_students_and_parents_cannot_create(client, world, h, who):
+@pytest.mark.parametrize("who", ["pu_a"])
+def test_parents_cannot_create(client, world, h, who):
     assert client.post(URL, json=payload(world), headers=h(getattr(world, who))).status_code == 403
 
 
@@ -93,16 +90,11 @@ def test_unknown_status_is_rejected(client, world, h):
 
 
 # ---------------------------------------------------------------- who can see what
-def test_student_sees_own_section_homework_only(client, world, h, hw):
-    own = client.get(URL, headers=h(world.su_a1)).json()
+def test_parent_sees_own_childs_section_homework_only(client, world, h, hw):
+    own = client.get(URL, headers=h(world.pu_a)).json()
     assert ids(own["items"]) == {hw["id"]}
     assert own["total"] == 1 and own["page"] == 1
-    assert client.get(URL, headers=h(world.su_b1)).json()["items"] == []
-
-
-def test_student_of_other_section_gets_404_on_direct_access(client, world, h, hw):
-    assert client.get(f"{URL}/{hw['id']}", headers=h(world.su_b1)).status_code == 404
-    assert client.get(f"{URL}/{hw['id']}", headers=h(world.su_a2)).status_code == 200
+    assert client.get(URL, headers=h(world.pu_b)).json()["items"] == []
 
 
 def test_parent_sees_only_their_childs_homework(client, world, h, hw):
@@ -123,10 +115,9 @@ def test_teacher_with_no_sections_sees_nothing(client, world, h, hw):
     assert client.get(f"{URL}/{hw['id']}", headers=h(world.tu_b)).status_code == 404
 
 
-def test_students_and_parents_never_see_drafts(client, world, h):
+def test_parents_never_see_drafts(client, world, h):
     draft = client.post(URL, json=payload(world, status="draft"), headers=h(world.tu_a)).json()
-    assert client.get(URL, headers=h(world.su_a1)).json()["items"] == []
-    assert client.get(f"{URL}/{draft['id']}", headers=h(world.su_a1)).status_code == 404
+    assert client.get(URL, headers=h(world.pu_a)).json()["items"] == []
     assert client.get(f"{URL}/{draft['id']}", headers=h(world.pu_a)).status_code == 404
     assert client.get(f"{URL}/{draft['id']}", headers=h(world.tu_a)).status_code == 200
 
@@ -161,8 +152,8 @@ def test_unrelated_teacher_gets_404_when_changing(client, world, h, hw):
     assert client.patch(f"{URL}/{hw['id']}", json={"title": "Hijacked"}, headers=h(world.tu_b)).status_code == 404
 
 
-def test_students_and_parents_cannot_change_or_delete(client, world, h, hw):
-    for who in (world.su_a1, world.pu_a):
+def test_parents_cannot_change_or_delete(client, world, h, hw):
+    for who in (world.pu_a,):
         assert client.patch(f"{URL}/{hw['id']}", json={"title": "Nope nope"}, headers=h(who)).status_code == 403
         assert client.delete(f"{URL}/{hw['id']}", headers=h(who)).status_code == 403
 
@@ -174,10 +165,10 @@ def test_due_date_cannot_move_before_assigned_date(client, world, h, hw):
 
 def test_publishing_a_draft_notifies_the_section(client, world, h, notes):
     draft = client.post(URL, json=payload(world, status="draft"), headers=h(world.tu_a)).json()
-    assert notes(world.su_a1) == []
+    assert notes(world.pu_a) == []
     r = client.patch(f"{URL}/{draft['id']}", json={"status": "published"}, headers=h(world.tu_a))
     assert r.status_code == 200
-    assert len(notes(world.su_a1, "homework")) == 1
+    assert len(notes(world.pu_a, "homework")) == 1
 
 
 def test_delete_homework(client, world, h, hw):
@@ -196,23 +187,22 @@ def upload(client, headers, assignment_id, name="worksheet.pdf", content=PDF):
 def test_upload_and_download_attachment(client, world, h, hw):
     r = upload(client, h(world.tu_a), hw["id"])
     assert r.status_code == 200 and r.json()["has_attachment"] is True
-    got = client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.su_a1))
+    got = client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.pu_a))
     assert got.status_code == 200 and got.content == PDF
 
 
 def test_attachment_is_private_to_the_section(client, world, h, hw):
     upload(client, h(world.tu_a), hw["id"])
-    assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.su_b1)).status_code == 404
     assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.pu_b)).status_code == 404
     assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.pu_a)).status_code == 200
 
 
 def test_download_without_attachment_is_404(client, world, h, hw):
-    assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.su_a1)).status_code == 404
+    assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.pu_a)).status_code == 404
 
 
-def test_students_cannot_upload(client, world, h, hw):
-    assert upload(client, h(world.su_a1), hw["id"]).status_code == 403
+def test_parents_cannot_upload(client, world, h, hw):
+    assert upload(client, h(world.pu_a), hw["id"]).status_code == 403
 
 
 def test_disallowed_extension_is_rejected(client, world, h, hw):
@@ -231,11 +221,11 @@ def test_oversized_file_is_rejected(client, world, h, hw):
 def test_path_traversal_in_filename_is_harmless(client, world, h, hw):
     r = upload(client, h(world.tu_a), hw["id"], name="../../evil.pdf")
     assert r.status_code == 200
-    assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.su_a1)).status_code == 200
+    assert client.get(f"{URL}/{hw['id']}/attachment", headers=h(world.pu_a)).status_code == 200
 
 
-# ---------------------------------------------------------------- student submission is disabled
+# ---------------------------------------------------------------- submission by students is not part of the system
 @pytest.mark.parametrize("path", ["submissions", "submit"])
 def test_student_submission_endpoints_do_not_exist(client, world, h, hw, path):
-    r = client.post(f"{URL}/{hw['id']}/{path}", json={}, headers=h(world.su_a1))
+    r = client.post(f"{URL}/{hw['id']}/{path}", json={}, headers=h(world.pu_a))
     assert r.status_code in (404, 405)

@@ -10,7 +10,7 @@ The test school ("world"):
     admin                      w.admin
     teacher users / rows       w.tu_a / w.t_a  (teaches English + Maths in section A)
                                w.tu_b / w.t_b  (teaches nothing)
-    students (rows / users)    w.st_a1 / w.su_a1,  w.st_a2 / w.su_a2  (section A),  w.st_b1 / w.su_b1  (section B)
+    students (records only)    w.st_a1, w.st_a2 (section A),  w.st_b1 (section B); students have no login
     parents (users / rows)     w.pu_a / w.p_a  (child: A1 only),  w.pu_b / w.p_b  (child: B1 only)
 """
 from tests import _env  # noqa: F401  (must stay the first import)
@@ -120,9 +120,6 @@ class World:
     tu_b: User
     t_a: Teacher
     t_b: Teacher
-    su_a1: User
-    su_a2: User
-    su_b1: User
     st_a1: Student
     st_a2: Student
     st_b1: Student
@@ -147,18 +144,15 @@ def build_world(db) -> World:
     admin = make_user(db, "admin", "admin", "School Admin")
     tu_a = make_user(db, "t.ahmed", "teacher", "Ahmed Khan")
     tu_b = make_user(db, "t.fatima", "teacher", "Fatima Noor")
-    su_a1 = make_user(db, "s.a1", "student", "Ali Raza")
-    su_a2 = make_user(db, "s.a2", "student", "Sara Malik")
-    su_b1 = make_user(db, "s.b1", "student", "Bilal Shah")
     pu_a = make_user(db, "p.a", "parent", "Parent of A1")
     pu_b = make_user(db, "p.b", "parent", "Parent of B1")
     db.add_all([section_a, section_b, section_9a])
     db.flush()
     t_a = Teacher(user_id=tu_a.id, employee_no="T-001")
     t_b = Teacher(user_id=tu_b.id, employee_no="T-002")
-    st_a1 = Student(user_id=su_a1.id, roll_no="A-01", full_name="Ali Raza", section_id=section_a.id)
-    st_a2 = Student(user_id=su_a2.id, roll_no="A-02", full_name="Sara Malik", section_id=section_a.id)
-    st_b1 = Student(user_id=su_b1.id, roll_no="B-01", full_name="Bilal Shah", section_id=section_b.id)
+    st_a1 = Student(roll_no="A-01", full_name="Ali Raza", section_id=section_a.id)
+    st_a2 = Student(roll_no="A-02", full_name="Sara Malik", section_id=section_a.id)
+    st_b1 = Student(roll_no="B-01", full_name="Bilal Shah", section_id=section_b.id)
     p_a = Parent(user_id=pu_a.id)
     p_b = Parent(user_id=pu_b.id)
     db.add_all([t_a, t_b, st_a1, st_a2, st_b1, p_a, p_b])
@@ -175,7 +169,7 @@ def build_world(db) -> World:
     return World(
         year=year, class_8=class_8, class_9=class_9, section_a=section_a, section_b=section_b, section_9a=section_9a,
         english=english, maths=maths, science=science, admin=admin, tu_a=tu_a, tu_b=tu_b, t_a=t_a, t_b=t_b,
-        su_a1=su_a1, su_a2=su_a2, su_b1=su_b1, st_a1=st_a1, st_a2=st_a2, st_b1=st_b1, pu_a=pu_a, pu_b=pu_b,
+        st_a1=st_a1, st_a2=st_a2, st_b1=st_b1, pu_a=pu_a, pu_b=pu_b,
         p_a=p_a, p_b=p_b,
     )
 

@@ -17,18 +17,18 @@ def test_admin_creates_event_and_everyone_is_notified(client, world, h, notes):
     r = client.post(URL, json=event(), headers=h(world.admin))
     assert r.status_code == 201
     assert r.json()["end_date"] == day(10)  # defaults to the start date
-    for user in (world.tu_a, world.tu_b, world.su_a1, world.su_b1, world.pu_a, world.pu_b):
+    for user in (world.tu_a, world.tu_b, world.pu_a, world.pu_b):
         assert len(notes(user, "event")) == 1
 
 
 def test_event_can_be_created_silently(client, world, h, notes):
     assert client.post(URL, json=event(notify=False), headers=h(world.admin)).status_code == 201
-    assert notes(world.su_a1) == []
+    assert notes(world.pu_a) == []
 
 
 def test_only_admin_changes_events(client, world, h):
     created = client.post(URL, json=event(), headers=h(world.admin)).json()
-    for who in (world.tu_a, world.su_a1, world.pu_a):
+    for who in (world.tu_a, world.pu_a):
         headers = h(who)
         assert client.post(URL, json=event(), headers=headers).status_code == 403
         assert client.patch(f"{URL}/{created['id']}", json={"title": "Hacked title"}, headers=headers).status_code == 403
@@ -54,13 +54,13 @@ def test_unknown_section_is_404(client, world, h):
 def test_class_events_are_visible_only_to_that_section(client, world, h, notes):
     body = event(title="Class A trip", audience="class", section_id=str(world.section_a.id))
     created = client.post(URL, json=body, headers=h(world.admin)).json()
-    for who in (world.su_a1, world.pu_a, world.tu_a, world.admin):  # section A, its parent, its teacher
+    for who in (world.pu_a, world.tu_a, world.admin):  # section A's parent, its teacher, the admin
         assert ids(client.get(URL, headers=h(who)).json()["items"]) == {created["id"]}, who.full_name
         assert client.get(f"{URL}/{created['id']}", headers=h(who)).status_code == 200
-    for who in (world.su_b1, world.pu_b, world.tu_b):
+    for who in (world.pu_b, world.tu_b):
         assert client.get(URL, headers=h(who)).json()["items"] == [], who.full_name
         assert client.get(f"{URL}/{created['id']}", headers=h(who)).status_code == 404
-    assert len(notes(world.su_a1, "event")) == 1 and notes(world.su_b1, "event") == []
+    assert len(notes(world.pu_a, "event")) == 1 and notes(world.pu_b, "event") == []
 
 
 def test_role_audiences(client, world, h):
@@ -68,7 +68,6 @@ def test_role_audiences(client, world, h):
     parents = client.post(URL, json=event(title="PTM day", event_type="meeting", audience="parents"), headers=h(world.admin)).json()
     assert ids(client.get(URL, headers=h(world.tu_a)).json()["items"]) == {teachers["id"]}
     assert ids(client.get(URL, headers=h(world.pu_a)).json()["items"]) == {parents["id"]}
-    assert client.get(URL, headers=h(world.su_a1)).json()["items"] == []
     assert ids(client.get(URL, headers=h(world.admin)).json()["items"]) == {teachers["id"], parents["id"]}
 
 
