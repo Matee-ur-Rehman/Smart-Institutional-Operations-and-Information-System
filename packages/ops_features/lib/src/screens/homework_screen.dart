@@ -105,7 +105,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text('Publish now'),
-              subtitle: const Text('Students and parents are notified when published'),
+              subtitle: const Text('Parents are notified when published'),
               value: publishNow,
               onChanged: (v) => set(() => publishNow = v),
             )

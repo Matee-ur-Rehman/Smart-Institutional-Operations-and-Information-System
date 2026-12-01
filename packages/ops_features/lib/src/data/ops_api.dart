@@ -28,8 +28,6 @@ class OpsApi {
   Future<List<StudentItem>> myChildren() async =>
       jMapList<StudentItem>(await client.get('/lookups/my-children'), StudentItem.fromJson);
 
-  Future<StudentItem> myStudent() async => StudentItem.fromJson(jMap(await client.get('/lookups/my-student')));
-
   Future<List<TeachingItem>> myTeaching() async =>
       jMapList<TeachingItem>(await client.get('/lookups/my-teaching'), TeachingItem.fromJson);
 

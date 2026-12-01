@@ -100,7 +100,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           pickString('Who is it for?', audience, const [
             MapEntry('all', 'Everyone'),
             MapEntry('teachers', 'Teachers'),
-            MapEntry('students', 'Students'),
             MapEntry('parents', 'Parents'),
             MapEntry('class', 'One class section'),
           ], (v) => set(() => audience = v ?? audience)),

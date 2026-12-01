@@ -33,7 +33,7 @@ class AuthState extends ChangeNotifier {
   final ApiClient client;
   final TokenStore tokens;
 
-  /// Roles that may use this app: web = {admin, teacher}, mobile = {teacher, student, parent}.
+  /// Roles that may use this app: web = {admin, teacher}, mobile = {teacher, parent}.
   final Set<String> allowedRoles;
 
   AuthStatus status = AuthStatus.unknown;

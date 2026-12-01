@@ -59,7 +59,6 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
           pickString('Audience', audience, const [
             MapEntry('all', 'Everyone'),
             MapEntry('teachers', 'Teachers'),
-            MapEntry('students', 'Students'),
             MapEntry('parents', 'Parents'),
             MapEntry('class', 'One class section'),
           ], (v) => set(() => audience = v ?? audience)),

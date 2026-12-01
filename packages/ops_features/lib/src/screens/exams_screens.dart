@@ -52,7 +52,7 @@ class _ExamsAdminScreenState extends State<ExamsAdminScreen> {
           DateField(label: 'Starts', value: start, onChanged: (d) => set(() => start = d)),
           DateField(label: 'Ends', value: end, onChanged: (d) => set(() => end = d)),
           pickString('Status', status, const [
-            MapEntry('draft', 'Draft (hidden from teachers, students and parents)'),
+            MapEntry('draft', 'Draft (hidden from teachers and parents)'),
             MapEntry('scheduled', 'Scheduled (visible)'),
           ], (v) => set(() => status = v ?? status)),
         ]),
@@ -208,7 +208,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> {
       if (!await confirmDialog(
         context,
         'Publish results?',
-        'Students and parents will be able to see the results of "${exam.name}" and will be notified. Marks can no longer be changed.',
+        'Parents will be able to see the results of "${exam.name}" and will be notified. Marks can no longer be changed.',
         yes: 'Publish',
       )) {
         return;
@@ -327,10 +327,10 @@ class _PaperTile extends StatelessWidget {
   }
 }
 
-// ====================================================================== teachers, students, parents: browse exams
+// ====================================================================== teachers, parents: browse exams
 
 /// Lists the visible exams. Teachers use it to enter marks ([canEnterMarks], [onlyMine]);
-/// students and parents use it to see the datesheet for their section ([sectionId]).
+/// parents use it to see the datesheet for their section ([sectionId]).
 class ExamBrowserScreen extends StatefulWidget {
   const ExamBrowserScreen({super.key, required this.title, this.canEnterMarks = false, this.onlyMine = false, this.sectionId});
 

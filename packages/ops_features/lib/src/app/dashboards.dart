@@ -248,64 +248,6 @@ class TeacherDashboard extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------- student (mobile)
-
-class StudentDashboard extends StatefulWidget {
-  const StudentDashboard({super.key, this.extraItems = const <DashboardItem>[]});
-
-  final List<DashboardItem> extraItems;
-
-  @override
-  State<StudentDashboard> createState() => _StudentDashboardState();
-}
-
-class _StudentDashboardState extends State<StudentDashboard> {
-  late Future<StudentItem> _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = context.read<OpsApi>().myStudent();
-  }
-
-  void _reload() => setState(() => _future = context.read<OpsApi>().myStudent());
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<StudentItem>(
-      future: _future,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
-        }
-        if (snap.hasError) return _SignOutScaffold(title: 'Student', body: ErrorView(error: snap.error!, onRetry: _reload));
-        final me = snap.data!;
-        return DashboardShell(
-          title: 'Student',
-          header: Text('${me.fullName}  |  ${me.sectionName}'),
-          items: [
-            DashboardItem(label: 'Homework', icon: Icons.menu_book_outlined, builder: (_) => const HomeworkScreen()),
-            DashboardItem(
-              label: 'Exam schedule',
-              icon: Icons.quiz_outlined,
-              builder: (_) => ExamBrowserScreen(title: 'Exam schedule', sectionId: me.sectionId),
-            ),
-            DashboardItem(label: 'Results', icon: Icons.assessment_outlined, builder: (_) => ResultsScreen(studentId: me.id)),
-            DashboardItem(
-              label: 'Timetable',
-              icon: Icons.calendar_view_week,
-              builder: (_) => TimetableViewScreen(title: 'Timetable', loader: (api) => api.myWeek()),
-            ),
-            DashboardItem(label: 'Calendar', icon: Icons.event_outlined, builder: (_) => const CalendarScreen()),
-            DashboardItem(label: 'Announcements', icon: Icons.campaign_outlined, builder: (_) => const AnnouncementsScreen()),
-            ...widget.extraItems,
-          ],
-        );
-      },
-    );
-  }
-}
-
 // ---------------------------------------------------------------- parent (mobile)
 
 class ParentDashboard extends StatefulWidget {
