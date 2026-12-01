@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.database import Base
 from app.modules.ops_common.base import TimestampMixin, check_in, uuid_pk
 
-AUDIENCES = ["all", "teachers", "students", "parents", "class"]
+AUDIENCES = ["all", "teachers", "parents", "class"]
 PRIORITIES = ["normal", "important", "urgent"]
 STATUSES = ["draft", "published", "archived"]
 

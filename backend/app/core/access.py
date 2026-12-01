@@ -29,13 +29,6 @@ def teacher_teaches(db: Session, teacher_id: uuid.UUID, section_id: uuid.UUID, s
     return found is not None
 
 
-def student_id_for(user: User, db: Session) -> uuid.UUID:
-    student_id = db.scalar(select(Student.id).where(Student.user_id == user.id, Student.is_active.is_(True)))
-    if student_id is None:
-        raise AppError(403, "forbidden", "No active student profile for this account")
-    return student_id
-
-
 def parent_child_ids(user: User, db: Session) -> list[uuid.UUID]:
     stmt = (
         select(Student.id)
@@ -49,8 +42,6 @@ def parent_child_ids(user: User, db: Session) -> list[uuid.UUID]:
 def can_access_student(user: User, student_id: uuid.UUID, db: Session) -> bool:
     if user.role == "admin":
         return True
-    if user.role == "student":
-        return db.scalar(select(Student.id).where(Student.id == student_id, Student.user_id == user.id)) is not None
     if user.role == "parent":
         return student_id in parent_child_ids(user, db)
     if user.role == "teacher":

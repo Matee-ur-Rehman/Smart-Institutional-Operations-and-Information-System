@@ -20,7 +20,6 @@ router = APIRouter(prefix="/auth", tags=["Auth (temporary stub)"])
 ALLOWED_PLATFORMS = {
     "admin": {"web"},
     "teacher": {"web", "mobile"},
-    "student": {"mobile"},
     "parent": {"mobile"},
 }
 

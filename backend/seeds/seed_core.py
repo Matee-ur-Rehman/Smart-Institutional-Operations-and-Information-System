@@ -87,14 +87,13 @@ def run(db: Session) -> dict:
             academic_year_id=year.id, defaults={"teacher_id": teachers[login_id].id},
         )
 
-    for s_login, s_name, roll_no, p_login, p_name in [
-        ("s.ali", "Ali Raza", "8A-01", "p.ali", "Raza Ahmed"),
-        ("s.sara", "Sara Malik", "8A-02", "p.sara", "Malik Tariq"),
+    for s_name, roll_no, p_login, p_name in [
+        ("Ali Raza", "8A-01", "p.ali", "Raza Ahmed"),
+        ("Sara Malik", "8A-02", "p.sara", "Malik Tariq"),
     ]:
-        s_user = user(s_login, "student", s_name)
         student = _get_or_create(
             db, Student, created, "students", roll_no=roll_no,
-            defaults={"user_id": s_user.id, "full_name": s_name, "section_id": sections[8].id},
+            defaults={"full_name": s_name, "section_id": sections[8].id},
         )
         p_user = user(p_login, "parent", p_name)
         parent = _get_or_create(db, Parent, created, "parents", user_id=p_user.id)

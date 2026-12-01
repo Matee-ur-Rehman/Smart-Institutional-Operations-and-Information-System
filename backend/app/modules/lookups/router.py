@@ -12,9 +12,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.access import student_id_for, teacher_id_for
+from app.core.access import teacher_id_for
 from app.core.database import get_db
-from app.core.errors import AppError
 from app.core.security import get_current_user, require_roles
 from app.modules.ops_common.core_refs import (
     AcademicYear, Parent, SchoolClass, Section, Student, StudentParent, Subject, Teacher, TeacherAssignment, User,
@@ -158,7 +157,7 @@ def list_students(
     section_id: uuid.UUID | None = None,
     limit: int = Query(500, ge=1, le=1000),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "teacher")),  # students: 403; parents use /my-children
+    user: User = Depends(require_roles("admin", "teacher")),  # parents use /my-children
 ):
     stmt = _student_query()
     if section_id is not None:
@@ -207,10 +206,3 @@ def my_teaching(db: Session = Depends(get_db), user: User = Depends(require_role
     ]
 
 
-@router.get("/my-student", response_model=StudentOut)
-def my_student(db: Session = Depends(get_db), user: User = Depends(require_roles("student"))):
-    student_id = student_id_for(user, db)
-    row = db.execute(_student_query().where(Student.id == student_id)).first()
-    if row is None:
-        raise AppError(404, "not_found", "Student record not found")
-    return _student_out(row)

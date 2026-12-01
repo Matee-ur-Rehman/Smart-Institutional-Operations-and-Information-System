@@ -36,13 +36,13 @@ def base_query():
 
 
 def scope_conditions(user: User, db: Session) -> list:
-    """Admin sees everything. Teachers see their sections. Students/parents see only published
-    assignments of their own (or their children's) sections."""
+    """Admin sees everything. Teachers see their sections. Parents see only published
+    assignments of their children's sections."""
     sections = user_section_ids(user, db)
     if sections is None:
         return []
     conditions = [Assignment.section_id.in_(sections)]
-    if user.role in ("student", "parent"):
+    if user.role == "parent":
         conditions.append(Assignment.status == "published")
     return conditions
 

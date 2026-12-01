@@ -8,7 +8,7 @@ from app.core.database import Base
 from app.modules.ops_common.base import TimestampMixin, check_in, uuid_pk
 
 EVENT_TYPES = ["holiday", "exam", "meeting", "sports", "activity", "other"]
-AUDIENCES = ["all", "teachers", "students", "parents", "class"]
+AUDIENCES = ["all", "teachers", "parents", "class"]
 
 
 class Event(TimestampMixin, Base):

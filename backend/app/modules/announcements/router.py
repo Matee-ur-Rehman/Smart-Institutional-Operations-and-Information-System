@@ -20,7 +20,7 @@ from app.modules.ops_common.pagination import Page, PageParams, page_of, paginat
 from app.modules.ops_common.scope import audience_condition, get_or_404, not_found
 
 router = APIRouter(prefix="/announcements", tags=["Announcements"])
-Audience = Literal["all", "teachers", "students", "parents", "class"]
+Audience = Literal["all", "teachers", "parents", "class"]
 ADMIN = Depends(require_roles("admin"))
 
 

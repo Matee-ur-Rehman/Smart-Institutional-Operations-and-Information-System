@@ -21,7 +21,7 @@ from app.modules.school_calendar.models import Event
 
 router = APIRouter(prefix="/events", tags=["School Calendar & Events"])
 EventType = Literal["holiday", "exam", "meeting", "sports", "activity", "other"]
-Audience = Literal["all", "teachers", "students", "parents", "class"]
+Audience = Literal["all", "teachers", "parents", "class"]
 
 
 class EventCreate(BaseModel):

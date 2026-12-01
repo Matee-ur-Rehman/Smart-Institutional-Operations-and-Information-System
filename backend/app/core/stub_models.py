@@ -17,7 +17,7 @@ from app.modules.ops_common.base import TimestampMixin, check_in, uuid_pk
 
 class User(TimestampMixin, Base):
     __tablename__ = "users"
-    __table_args__ = (check_in("users", "role", ["admin", "teacher", "student", "parent"]),)
+    __table_args__ = (check_in("users", "role", ["admin", "teacher", "parent"]),)
 
     id: Mapped[uuid.UUID] = uuid_pk()
     email: Mapped[str | None] = mapped_column(String(255), unique=True)

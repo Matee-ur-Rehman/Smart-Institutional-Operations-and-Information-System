@@ -268,7 +268,7 @@ def get_student_results(
 ):
     if not can_access_student(user, student_id, db):
         raise not_found("Student")  # also hides that the student exists
-    published_only = user.role in ("student", "parent")
+    published_only = user.role == "parent"
     return StudentResultsOut(
         student_id=student_id, results=results_service.student_results(db, student_id, exam_id, published_only)
     )

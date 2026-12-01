@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.access import can_access_student, student_id_for, teacher_id_for
+from app.core.access import can_access_student, teacher_id_for
 from app.core.database import get_db
 from app.core.errors import AppError
 from app.core.security import get_current_user, require_roles
@@ -135,11 +135,9 @@ def teacher_timetable(
 
 
 @router.get("/timetable/me", response_model=WeekOut)
-def my_timetable(db: Session = Depends(get_db), user: User = Depends(require_roles("teacher", "student"))):
+def my_timetable(db: Session = Depends(get_db), user: User = Depends(require_roles("teacher"))):
     year = TimetableSlot.academic_year_id == current_year_id(db)
-    if user.role == "teacher":
-        return service.week(db, TimetableSlot.teacher_id == teacher_id_for(user, db), year)
-    return service.week(db, TimetableSlot.section_id == student_section_id(db, student_id_for(user, db)), year)
+    return service.week(db, TimetableSlot.teacher_id == teacher_id_for(user, db), year)
 
 
 @router.get("/timetable/students/{student_id}", response_model=WeekOut)

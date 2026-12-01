@@ -59,7 +59,7 @@ def parent_user_ids(db: Session, student_ids: Iterable[uuid.UUID]) -> set[uuid.U
 
 def _student_rows(db: Session, section_id: uuid.UUID | None = None, class_id: uuid.UUID | None = None):
     stmt = (
-        select(Student.id, Student.user_id)
+        select(Student.id)
         .join(Section, Section.id == Student.section_id)
         .where(Student.is_active.is_(True))
     )
@@ -74,15 +74,12 @@ def section_recipient_ids(
     db: Session,
     section_id: uuid.UUID | None = None,
     class_id: uuid.UUID | None = None,
-    include_students: bool = True,
     include_parents: bool = True,
 ) -> set[uuid.UUID]:
     rows = _student_rows(db, section_id, class_id)
     recipients: set[uuid.UUID] = set()
-    if include_students:
-        recipients |= {user_id for _, user_id in rows if user_id is not None}
     if include_parents:
-        recipients |= parent_user_ids(db, [student_id for student_id, _ in rows])
+        recipients |= parent_user_ids(db, [student_id for (student_id,) in rows])
     return recipients
 
 
@@ -106,11 +103,11 @@ def users_for_audience(
     class_id: uuid.UUID | None = None,
     section_id: uuid.UUID | None = None,
 ) -> set[uuid.UUID]:
-    """Resolve an announcement/event audience (all, teachers, students, parents, class) to user ids."""
+    """Resolve an announcement/event audience (all, teachers, parents, class) to user ids."""
     if audience == "class":
         return section_recipient_ids(db, section_id=section_id, class_id=class_id)
     stmt = select(User.id).where(User.is_active.is_(True))
-    role = {"teachers": "teacher", "students": "student", "parents": "parent"}.get(audience)
+    role = {"teachers": "teacher", "parents": "parent"}.get(audience)
     if role is not None:
         stmt = stmt.where(User.role == role)
     return set(db.scalars(stmt))

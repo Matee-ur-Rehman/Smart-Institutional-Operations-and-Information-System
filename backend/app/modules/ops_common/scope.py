@@ -44,9 +44,6 @@ def user_section_ids(user: User, db: Session) -> set[uuid.UUID] | None:
         taught = set(db.scalars(select(TeacherAssignment.section_id).where(TeacherAssignment.teacher_id == teacher_id)))
         class_teacher = set(db.scalars(select(Section.id).where(Section.class_teacher_id == teacher_id)))
         return taught | class_teacher
-    if user.role == "student":
-        section_id = db.scalar(select(Student.section_id).where(Student.user_id == user.id, Student.is_active.is_(True)))
-        return {section_id} if section_id else set()
     if user.role == "parent":
         stmt = (
             select(Student.section_id)
@@ -92,7 +89,7 @@ def audience_condition(model, user: User, db: Session):
     Returns None for admin (no restriction)."""
     if user.role == "admin":
         return None
-    role_audience = {"teacher": "teachers", "student": "students", "parent": "parents"}.get(user.role)
+    role_audience = {"teacher": "teachers", "parent": "parents"}.get(user.role)
     if role_audience is None:
         return model.audience == "__none__"
     conditions = [model.audience.in_(["all", role_audience])]
