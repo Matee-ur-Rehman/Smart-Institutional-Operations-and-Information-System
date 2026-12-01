@@ -40,7 +40,7 @@ Smart-Institutional-Operations-and-Information-System/
 │       ├── core/  ...         (M1)
 │       └── ops/   ...         (M2)
 ├── web_app/                   Flutter Web: Admin + Teacher dashboards
-└── mobile_app/                Flutter Android: Teacher, Student, Parent dashboards
+└── mobile_app/                Flutter Android: Teacher and Parent dashboards
 ```
 
 Each backend module folder has the same files: `models.py`, `schemas.py`, `router.py`, `service.py`, `__init__.py`. **Never edit a file inside the other member's module folder.** Need a change there? Open an issue or ask in chat; the owner makes it.
@@ -83,7 +83,7 @@ Two separate Flutter projects, one backend.
 
 - **Faizan** creates the project skeleton first: folder structure, theme, router, login screen, secure token storage, the API client (Dio, adds the Bearer header, refreshes tokens, sends `X-Client-Platform`), role-based navigation shell, and shared widgets. He merges it before Matee adds screens.
 - **Matee** adds screens inside `features/<module>/` folders only (e.g. `lib/features/fees/`), plus one line per feature in the router/menu.
-- `web_app/` shows Admin and Teacher dashboards. `mobile_app/` shows Teacher, Student and Parent dashboards. The login response's `role` decides which dashboard loads, and a role not allowed on that platform is signed out with a clear message.
+- `web_app/` shows Admin and Teacher dashboards. `mobile_app/` shows Teacher and Parent dashboards. The login response's `role` decides which dashboard loads, and a role not allowed on that platform is signed out with a clear message.
 - API base URL comes from a `--dart-define=API_BASE_URL=...` build argument, never hard-coded. Local Android emulator: `http://10.0.2.2:8000/api/v1`.
 - Suggested packages (agree before adding): `dio`, `flutter_riverpod` (or `provider`; pick one), `go_router`, `flutter_secure_storage`, `intl`, `firebase_messaging` (added only when Firebase is configured).
 

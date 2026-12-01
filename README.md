@@ -1,10 +1,13 @@
 # Smart Institutional Operations and Information System
 Trends High School, Hassan Abdal — final year project.
 
-Flutter Web (Admin + Teacher) · Flutter Android (Teacher, Student, Parent) · FastAPI · PostgreSQL · REST/JSON.
+Flutter Web (Admin + Teacher) · Flutter Android (Teacher, Parent) · FastAPI · PostgreSQL · REST/JSON.
 Shared contracts live in `docs/` (`API_CONTRACT.md`, `DATABASE_SCHEMA.md`, `INTEGRATION_GUIDE.md`). Read those first.
 
 > **Honest status (read this).**
+> - **Student console removed (2026-11-28):** the system now has only three roles (admin, teacher, parent). The student
+>   changes (backend, tests, Flutter, docs, migration `0003_remove_student_role`) have **not** been run yet: the
+>   236-test result below was before this change. Run `pytest` and `flutter analyze` and fix anything they report.
 > - **Backend:** all 236 automated tests pass on SQLite (run on Windows, Python 3.11, 2026-10-27). Not yet
 >   verified: the Alembic migrations and the PostgreSQL-specific behaviour (run `pytest` against PostgreSQL, see
 >   *Testing*), and Firebase push notifications (need real credentials).
@@ -54,7 +57,6 @@ API docs: http://localhost:8000/docs · health check: http://localhost:8000/heal
 |---|---|---|
 | `admin` | admin | web |
 | `t.ahmed`, `t.fatima` | teacher | web or mobile |
-| `s.ali`, `s.sara` | student | mobile |
 | `p.ali`, `p.sara` | parent | mobile |
 
 Login: `POST /api/v1/auth/login` with header `X-Client-Platform: web` or `mobile` and body
@@ -98,12 +100,12 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1     # Android
 ```
 For a real phone use `http://<your-PC-IP>:8000/api/v1` and start the backend with `--host 0.0.0.0`.
 Web port 5000 is in the backend's `CORS_ORIGINS`; if you use another port, add it there.
-Platform rule: `admin` can only sign in on the web app; `student` and `parent` only on the mobile app.
+Platform rule: `admin` can only sign in on the web app; `parent` only on the mobile app (teachers on both). There is no student login: students are records only.
 
 ## What is implemented
 | Module | Backend | Flutter screens |
 |---|---|---|
-| Homework & assignments (create, due dates, attachment, student/parent view; student submission **disabled** by decision) | tests pass (SQLite) | written, not yet compiled |
+| Homework & assignments (create, due dates, attachment, parent view; there are no student accounts, so no student submission) | tests pass (SQLite) | written, not yet compiled |
 | Exams, marks, grade scale, results, publish | tests pass (SQLite) | written, not yet compiled |
 | Fees (heads, structures, invoices, admin-recorded payments, reversals, statements) | tests pass (SQLite) | written, not yet compiled |
 | Timetable (periods, slots, clash checks, grids) | tests pass (SQLite) | written, not yet compiled |
@@ -113,8 +115,8 @@ Platform rule: `admin` can only sign in on the web app; `student` and `parent` o
 | Read-only lookup endpoints for the Flutter forms | written | n/a |
 
 Flutter: `packages/ops_features` holds every screen, the login page and the role dashboards (admin, teacher,
-student, parent). `web_app/` and `mobile_app/` are thin apps that only start it. Fees screens and the dashboards were
-added last. Parents see fees; students do not. Homework attachments cannot be opened in the app yet.
+parent). `web_app/` and `mobile_app/` are thin apps that only start it. Fees screens and the dashboards were
+added last. Only the admin and parents see fees. Homework attachments cannot be opened in the app yet.
 
 ## Known limitations / setup still needed
 - **Push notifications:** off (`FCM_ENABLED=false`). The in-app inbox works without Firebase. To enable later:
@@ -122,7 +124,7 @@ added last. Parents see fees; students do not. Homework attachments cannot be op
   → service-account key path in `FCM_CREDENTIALS_FILE` → `FCM_ENABLED=true`. The sender code is **untested**
   and needs real credentials to test.
 - **No online payments:** fees are recorded by the admin only (project decision).
-- **Platform rule** (admin web only, students/parents mobile only) is enforced at login using a header sent by
+- **Platform rule** (admin web only, parents mobile only) is enforced at login using a header sent by
   the client. It is a product restriction, not a security boundary; real protection is the per-endpoint role
   and ownership checks.
 - **Announcements:** scheduled publishing is not implemented (an announcement is published when its status

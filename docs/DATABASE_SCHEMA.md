@@ -36,10 +36,10 @@ These are the **minimum required columns**. Faizan may add columns freely. Renam
 | Column | Type | Notes |
 |---|---|---|
 | id | UUID PK | |
-| email | VARCHAR(255) UNIQUE NULL | login identifier; may be null for students who log in by `login_id` |
+| email | VARCHAR(255) UNIQUE NULL | login identifier; may be null; people sign in by `login_id` |
 | login_id | VARCHAR(50) UNIQUE NOT NULL | username / roll no / employee no |
 | password_hash | VARCHAR(255) NOT NULL | bcrypt |
-| role | VARCHAR(20) NOT NULL | CHECK in (`admin`,`teacher`,`student`,`parent`) |
+| role | VARCHAR(20) NOT NULL | CHECK in (`admin`,`teacher`,`parent`) (the student role was removed by migration `0003_remove_student_role`) |
 | full_name | VARCHAR(150) NOT NULL | |
 | phone | VARCHAR(20) NULL | |
 | is_active | BOOLEAN NOT NULL DEFAULT TRUE | |
@@ -91,7 +91,7 @@ These are the **minimum required columns**. Faizan may add columns freely. Renam
 | Column | Type | Notes |
 |---|---|---|
 | id | UUID PK | |
-| user_id | UUID FK → users.id UNIQUE NULL | student login account (NULL if the student has no login) |
+| user_id | UUID FK → users.id UNIQUE NULL | not used: students have no login account (always NULL; kept so the table need not change) |
 | roll_no | VARCHAR(30) UNIQUE NOT NULL | |
 | full_name | VARCHAR(150) NOT NULL | |
 | section_id | UUID FK → sections.id NOT NULL | current section; class is reached via section |
@@ -154,7 +154,7 @@ Owned by Member 1 and not referenced by Member 2's tables. Member 1 documents th
 **exams**: `id, name VARCHAR(100), exam_type VARCHAR(20) CHECK in (monthly, midterm, final, other), academic_year_id FK, start_date, end_date, status CHECK in (draft, scheduled, ongoing, completed, results_published)`.
 **exam_schedules**: `id, exam_id FK, section_id FK, subject_id FK, exam_date DATE, start_time TIME, end_time TIME, room VARCHAR(30) NULL, total_marks NUMERIC(6,2) NOT NULL, passing_marks NUMERIC(6,2) NOT NULL, UNIQUE (exam_id, section_id, subject_id)`.
 **marks**: `id, exam_schedule_id FK, student_id FK, marks_obtained NUMERIC(6,2) NULL, is_absent BOOLEAN DEFAULT FALSE, remarks VARCHAR(200) NULL, entered_by UUID FK → users.id, UNIQUE (exam_schedule_id, student_id)`. CHECK `marks_obtained >= 0`; the API also rejects marks above `total_marks`.
-**Results are computed, not stored**, from `marks` + `exam_schedules` + `grade_scales`, and only visible to students/parents when `exams.status = results_published`.
+**Results are computed, not stored**, from `marks` + `exam_schedules` + `grade_scales`, and only visible to parents when `exams.status = results_published`.
 
 ### Module: Fees
 **fee_heads**: `id, name VARCHAR(100) UNIQUE, frequency CHECK in (monthly, quarterly, yearly, one_time), is_active`.
@@ -169,10 +169,10 @@ Invoice `paid_amount` and `status` are updated in the same transaction as each p
 **timetable_slots**: `id, academic_year_id FK, section_id FK, subject_id FK, teacher_id FK, day_of_week SMALLINT CHECK 1..6 (1 = Monday … 6 = Saturday), period_id FK → period_definitions.id, room VARCHAR(30) NULL, UNIQUE (academic_year_id, section_id, day_of_week, period_id)`. The API also rejects a teacher being in two sections in the same period (conflict check).
 
 ### Module: Calendar & Events
-**events**: `id, title VARCHAR(200), description, event_type CHECK in (holiday, exam, meeting, sports, activity, other), start_date DATE, end_date DATE (>= start_date), start_time TIME NULL, end_time TIME NULL, location VARCHAR(150) NULL, audience VARCHAR(20) CHECK in (all, teachers, students, parents, class), section_id FK NULL, created_by FK → users.id`.
+**events**: `id, title VARCHAR(200), description, event_type CHECK in (holiday, exam, meeting, sports, activity, other), start_date DATE, end_date DATE (>= start_date), start_time TIME NULL, end_time TIME NULL, location VARCHAR(150) NULL, audience VARCHAR(20) CHECK in (all, teachers, parents, class), section_id FK NULL, created_by FK → users.id`.
 
 ### Module: Announcements & Notifications
-**announcements**: `id, title VARCHAR(200), body TEXT, audience VARCHAR(20) CHECK in (all, teachers, students, parents, class), class_id FK NULL, section_id FK NULL, priority CHECK in (normal, important, urgent), publish_at TIMESTAMPTZ, expires_at TIMESTAMPTZ NULL, created_by FK → users.id, status CHECK in (draft, published, archived)`.
+**announcements**: `id, title VARCHAR(200), body TEXT, audience VARCHAR(20) CHECK in (all, teachers, parents, class), class_id FK NULL, section_id FK NULL, priority CHECK in (normal, important, urgent), publish_at TIMESTAMPTZ, expires_at TIMESTAMPTZ NULL, created_by FK → users.id, status CHECK in (draft, published, archived)`.
 **notifications** (one row per recipient): `id, user_id FK → users.id, title, body, type VARCHAR(30) (announcement, homework, marks, fee, event, leave, attendance, complaint, system), reference_type VARCHAR(30) NULL, reference_id UUID NULL, is_read BOOLEAN DEFAULT FALSE, read_at TIMESTAMPTZ NULL, push_status CHECK in (not_sent, queued, sent, failed, disabled) DEFAULT not_sent, created_at`.
 **device_tokens**: `id, user_id FK, token VARCHAR(500) UNIQUE, platform CHECK in (android, web), last_seen_at`. Stored now; used only when FCM is enabled.
 
