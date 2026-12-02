@@ -33,7 +33,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
   Future<Paged<Assignment>> _load() =>
       context.read<OpsApi>().assignments(studentId: widget.studentId, status: _status);
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   Future<void> _openForm({Assignment? existing}) async {
     final api = context.read<OpsApi>();

@@ -29,7 +29,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
   Future<Paged<Announcement>> _load() => context.read<OpsApi>().announcements(status: widget.canManage ? _status : null);
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   Future<void> _create() async {
     final api = context.read<OpsApi>();

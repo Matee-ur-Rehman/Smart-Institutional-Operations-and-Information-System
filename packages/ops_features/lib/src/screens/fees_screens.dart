@@ -50,7 +50,7 @@ class _FeesScreenState extends State<FeesScreen> {
 
   Future<Paged<Invoice>> _load() => context.read<OpsApi>().invoices(studentId: widget.studentId);
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +159,7 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
 
   Future<Invoice> _load() => context.read<OpsApi>().invoice(widget.invoiceId);
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   Future<void> _recordPayment(Invoice inv) async {
     final api = context.read<OpsApi>();
@@ -432,7 +432,7 @@ class _InvoicesTabState extends State<_InvoicesTab> {
       .read<OpsApi>()
       .invoices(status: _status, periodLabel: _period.trim().isEmpty ? null : _period.trim());
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   @override
   Widget build(BuildContext context) {
@@ -553,7 +553,7 @@ class _GenerateTabState extends State<_GenerateTab> {
     return _Targets(classes, sections);
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   Future<void> _generate() async {
     final problem = (_wholeClass
@@ -694,7 +694,7 @@ class _SummaryTabState extends State<_SummaryTab> {
   Widget build(BuildContext context) {
     return FutureView<List<ClassItem>>(
       future: _classes,
-      onRetry: () => setState(() => _classes = context.read<OpsApi>().classes()),
+      onRetry: () => setState(() { _classes = context.read<OpsApi>().classes(); }),
       builder: (ctx, classes) => _SummaryBody(classes: classes),
     );
   }
@@ -724,7 +724,7 @@ class _SummaryBodyState extends State<_SummaryBody> {
       .read<OpsApi>()
       .feeSummary(classId: _classId, periodLabel: _period.trim().isEmpty ? null : _period.trim());
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   @override
   Widget build(BuildContext context) {
@@ -815,7 +815,7 @@ class _SetupTabState extends State<_SetupTab> {
     _classes = api.classes();
   }
 
-  void _reloadHeads() => setState(() => _heads = context.read<OpsApi>().feeHeads());
+  void _reloadHeads() => setState(() { _heads = context.read<OpsApi>().feeHeads(); });
 
   void _reloadStructures() {
     setState(() {
@@ -945,7 +945,7 @@ class _SetupTabState extends State<_SetupTab> {
           const SizedBox(height: 8),
           FutureView<List<ClassItem>>(
             future: _classes,
-            onRetry: () => setState(() => _classes = context.read<OpsApi>().classes()),
+            onRetry: () => setState(() { _classes = context.read<OpsApi>().classes(); }),
             builder: (ctx, classes) => pickString(
               'Class',
               _classId,

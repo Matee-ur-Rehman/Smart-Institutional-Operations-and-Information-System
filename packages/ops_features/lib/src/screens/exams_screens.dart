@@ -32,7 +32,7 @@ class _ExamsAdminScreenState extends State<ExamsAdminScreen> {
     _future = context.read<OpsApi>().exams();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().exams());
+  void _reload() => setState(() { _future = context.read<OpsApi>().exams(); });
 
   Future<void> _create() async {
     final api = context.read<OpsApi>();
@@ -134,7 +134,7 @@ class _ExamDetailScreenState extends State<ExamDetailScreen> {
     _future = context.read<OpsApi>().schedules(widget.exam.id);
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().schedules(widget.exam.id));
+  void _reload() => setState(() { _future = context.read<OpsApi>().schedules(widget.exam.id); });
 
   Future<void> _addPaper() async {
     final api = context.read<OpsApi>();
@@ -352,7 +352,7 @@ class _ExamBrowserScreenState extends State<ExamBrowserScreen> {
     _future = context.read<OpsApi>().exams();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().exams());
+  void _reload() => setState(() { _future = context.read<OpsApi>().exams(); });
 
   @override
   Widget build(BuildContext context) {
@@ -425,7 +425,7 @@ class _ExamPapersScreenState extends State<ExamPapersScreen> {
     return all.where((s) => mine.contains(s.teachingKey)).toList();
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   @override
   Widget build(BuildContext context) {
@@ -492,7 +492,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     super.dispose();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().markSheet(widget.schedule.id));
+  void _reload() => setState(() { _future = context.read<OpsApi>().markSheet(widget.schedule.id); });
 
   void _init(MarkSheet sheet) {
     if (identical(_initFor, sheet)) return;
@@ -657,7 +657,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
     _future = context.read<OpsApi>().studentResults(widget.studentId);
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().studentResults(widget.studentId));
+  void _reload() => setState(() { _future = context.read<OpsApi>().studentResults(widget.studentId); });
 
   @override
   Widget build(BuildContext context) {
@@ -768,7 +768,7 @@ class _SectionResultsScreenState extends State<SectionResultsScreen> {
 
   void _load() {
     if (_sectionId == null || _examId == null) return;
-    setState(() => _results = context.read<OpsApi>().sectionResults(_sectionId!, _examId!));
+    setState(() { _results = context.read<OpsApi>().sectionResults(_sectionId!, _examId!); });
   }
 
   @override
@@ -779,7 +779,7 @@ class _SectionResultsScreenState extends State<SectionResultsScreen> {
         future: _setup,
         onRetry: () {
           final api = context.read<OpsApi>();
-          setState(() => _setup = Future.wait<Object>(<Future<Object>>[api.sections(), api.exams().then((p) => p.items)]));
+          setState(() { _setup = Future.wait<Object>(<Future<Object>>[api.sections(), api.exams().then((p) => p.items)]); });
         },
         builder: (ctx, data) {
           final sections = data[0] as List<SectionItem>;
@@ -879,7 +879,7 @@ class _GradeScaleScreenState extends State<GradeScaleScreen> {
     _future = context.read<OpsApi>().gradeScale();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().gradeScale());
+  void _reload() => setState(() { _future = context.read<OpsApi>().gradeScale(); });
 
   Future<void> _edit(List<GradeBand> bands, {GradeBand? existing}) async {
     final api = context.read<OpsApi>();

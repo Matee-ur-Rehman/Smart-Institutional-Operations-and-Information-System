@@ -45,7 +45,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _future = context.read<OpsApi>().notifications();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().notifications());
+  void _reload() => setState(() { _future = context.read<OpsApi>().notifications(); });
 
   Future<void> _open(NotificationItem n) async {
     if (!n.isRead) {

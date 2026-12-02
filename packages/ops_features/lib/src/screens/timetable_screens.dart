@@ -111,7 +111,7 @@ class _TimetableViewScreenState extends State<TimetableViewScreen> {
     _future = widget.loader(context.read<OpsApi>());
   }
 
-  void _reload() => setState(() => _future = widget.loader(context.read<OpsApi>()));
+  void _reload() => setState(() { _future = widget.loader(context.read<OpsApi>()); });
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +152,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
   void _loadWeek() {
     final id = _sectionId;
     if (id == null) return;
-    setState(() => _weekFuture = context.read<OpsApi>().sectionWeek(id));
+    setState(() { _weekFuture = context.read<OpsApi>().sectionWeek(id); });
   }
 
   Future<void> _cellTap(int day, Period period, Slot? slot) async {
@@ -222,7 +222,7 @@ class _AdminTimetableScreenState extends State<AdminTimetableScreen> {
       ),
       body: FutureView<List<SectionItem>>(
         future: _sectionsFuture,
-        onRetry: () => setState(() => _sectionsFuture = context.read<OpsApi>().sections()),
+        onRetry: () => setState(() { _sectionsFuture = context.read<OpsApi>().sections(); }),
         builder: (ctx, sections) => Column(
           children: [
             Padding(
@@ -268,7 +268,7 @@ class _PeriodsScreenState extends State<PeriodsScreen> {
     _future = context.read<OpsApi>().periods();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().periods());
+  void _reload() => setState(() { _future = context.read<OpsApi>().periods(); });
 
   Future<void> _add(List<Period> existing) async {
     final api = context.read<OpsApi>();

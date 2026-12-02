@@ -47,7 +47,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Future<Paged<EventItem>> _load() => context.read<OpsApi>().events(month: monthKey(_month));
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() => setState(() { _future = _load(); });
 
   void _shift(int delta) {
     _month = DateTime(_month.year, _month.month + delta);

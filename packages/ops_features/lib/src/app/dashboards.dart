@@ -270,7 +270,7 @@ class _ParentDashboardState extends State<ParentDashboard> {
     _future = context.read<OpsApi>().myChildren();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().myChildren());
+  void _reload() => setState(() { _future = context.read<OpsApi>().myChildren(); });
 
   @override
   Widget build(BuildContext context) {

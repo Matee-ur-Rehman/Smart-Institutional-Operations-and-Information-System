@@ -219,7 +219,7 @@ class _ComplaintDetailScreenState extends State<ComplaintDetailScreen> {
     super.dispose();
   }
 
-  void _reload() => setState(() => _future = context.read<OpsApi>().complaint(widget.complaintId));
+  void _reload() => setState(() { _future = context.read<OpsApi>().complaint(widget.complaintId); });
 
   Future<void> _update(Map<String, dynamic> changes, String done) async {
     final ok = await runAction(context, () => context.read<OpsApi>().updateComplaint(widget.complaintId, changes), success: done);
