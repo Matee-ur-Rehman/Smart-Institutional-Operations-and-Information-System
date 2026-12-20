@@ -11,9 +11,9 @@ Shared contracts live in `docs/` (`API_CONTRACT.md`, `DATABASE_SCHEMA.md`, `INTE
 > - **Backend:** all 236 automated tests pass on SQLite (run on Windows, Python 3.11, 2026-10-27). Not yet
 >   verified: the Alembic migrations and the PostgreSQL-specific behaviour (run `pytest` against PostgreSQL, see
 >   *Testing*), and Firebase push notifications (need real credentials).
-> - **Flutter:** the shared API package (`packages/ops_features/lib/src/core`) passes `flutter analyze`. Everything
->   else in Flutter (all screens, the dashboards, `web_app`, `mobile_app`) was written without a Flutter SDK and
->   **has never been compiled or run**. Expect analyzer errors on the first run; fix them in rounds.
+> - **Flutter:** compiled and run, and tested by hand in December 2026. Web app: Admin and Teacher logins and
+>   modules work. Android app on an emulator: Parent login and all parent screens work. Not yet verified: a real
+>   phone and release builds.
 
 ## Who owns what
 | | Member 1 (Faizan) | Member 2 (Matee) |
@@ -59,6 +59,8 @@ API docs: http://localhost:8000/docs · health check: http://localhost:8000/heal
 | `t.ahmed`, `t.fatima` | teacher | web or mobile |
 | `p.ali`, `p.sara` | parent | mobile |
 
+Sign in with the **login ID** (for example `admin` or `t.ahmed`), not the email address.
+
 Login: `POST /api/v1/auth/login` with header `X-Client-Platform: web` or `mobile` and body
 `{"login_id": "...", "password": "..."}`. Then send `Authorization: Bearer <access_token>`.
 
@@ -76,7 +78,7 @@ pytest
 access control (401 without a token, 403 for the wrong role, 404 for another family's records).
 All 236 pass on SQLite. The PostgreSQL run (which also exercises the migrations) has not been done yet.
 
-## Flutter apps (UNTESTED: never compiled)
+## Flutter apps
 Requires the Flutter SDK (written against 3.47) plus Android Studio for the Android app. `flutter doctor` must
 show Flutter, Android toolchain and Chrome as OK (the Visual Studio line is not needed).
 
@@ -96,22 +98,27 @@ cd web_app
 flutter run -d chrome --web-port 5000 --dart-define=API_BASE_URL=http://localhost:8000/api/v1
 
 cd ../mobile_app
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1     # Android emulator
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1     # Android emulator (10.0.2.2 = your PC)
 ```
 For a real phone use `http://<your-PC-IP>:8000/api/v1` and start the backend with `--host 0.0.0.0`.
+
+**Android build notes.** The first build takes 5-15 minutes (it downloads Gradle and the Android dependencies).
+The app needs NDK `28.2.13676358` (install with `sdkmanager "ndk/28.2.13676358"` or Android Studio > SDK Manager >
+SDK Tools) and Android platform 36. `mobile_app/android/build.gradle.kts` forces plugins to compile against API 36.
+The backend must be running before you sign in, or the app shows "Cannot reach the server".
 Web port 5000 is in the backend's `CORS_ORIGINS`; if you use another port, add it there.
 Platform rule: `admin` can only sign in on the web app; `parent` only on the mobile app (teachers on both). There is no student login: students are records only.
 
 ## What is implemented
 | Module | Backend | Flutter screens |
 |---|---|---|
-| Homework & assignments (create, due dates, attachment, parent view; there are no student accounts, so no student submission) | tests pass (SQLite) | written, not yet compiled |
-| Exams, marks, grade scale, results, publish | tests pass (SQLite) | written, not yet compiled |
-| Fees (heads, structures, invoices, admin-recorded payments, reversals, statements) | tests pass (SQLite) | written, not yet compiled |
-| Timetable (periods, slots, clash checks, grids) | tests pass (SQLite) | written, not yet compiled |
-| Calendar & events (audience-filtered) | tests pass (SQLite) | written, not yet compiled |
-| Announcements & notifications (in-app inbox) | tests pass (SQLite) | written, not yet compiled |
-| Complaints & feedback | tests pass (SQLite) | written, not yet compiled |
+| Homework & assignments (create, due dates, attachment, parent view; there are no student accounts, so no student submission) | tests pass (SQLite) | compiled, tested manually (web and emulator) |
+| Exams, marks, grade scale, results, publish | tests pass (SQLite) | compiled, tested manually (web and emulator) |
+| Fees (heads, structures, invoices, admin-recorded payments, reversals, statements) | tests pass (SQLite) | compiled, tested manually (web and emulator) |
+| Timetable (periods, slots, clash checks, grids) | tests pass (SQLite) | compiled, tested manually (web and emulator) |
+| Calendar & events (audience-filtered) | tests pass (SQLite) | compiled, tested manually (web and emulator) |
+| Announcements & notifications (in-app inbox) | tests pass (SQLite) | compiled, tested manually (web and emulator) |
+| Complaints & feedback | tests pass (SQLite) | compiled, tested manually (web and emulator) |
 | Read-only lookup endpoints for the Flutter forms | written | n/a |
 
 Flutter: `packages/ops_features` holds every screen, the login page and the role dashboards (admin, teacher,
