@@ -15,6 +15,19 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+
+// Force plugins (e.g. file_picker) to compile against API 36.
+// Must stay BEFORE the evaluationDependsOn block below.
+subprojects {
+    afterEvaluate {
+        if (project.name != "app") {
+            project.extensions.findByName("android")?.let {
+                (it as com.android.build.gradle.BaseExtension).compileSdkVersion(36)
+            }
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }
