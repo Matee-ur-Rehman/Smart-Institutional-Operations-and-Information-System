@@ -6,9 +6,9 @@ Shared contracts live in `docs/` (`API_CONTRACT.md`, `DATABASE_SCHEMA.md`, `INTE
 
 > **Honest status (read this).**
 > - **Student console removed (2026-11-28):** the system now has only three roles (admin, teacher, parent). The student
->   changes (backend, tests, Flutter, docs, migration `0003_remove_student_role`) have **not** been run yet: the
->   236-test result below was before this change. Run `pytest` and `flutter analyze` and fix anything they report.
-> - **Backend:** all 236 automated tests pass on SQLite (run on Windows, Python 3.11, 2026-10-27). Not yet
+>   changes (backend, tests, Flutter, docs, migration `0003_remove_student_role`) were checked on 2026-12-20:
+>   all 219 backend tests pass on SQLite and the apps run. The migration has not been run on PostgreSQL yet.
+> - **Backend:** all 219 automated tests pass on SQLite (run on Windows, 2026-12-20). Not yet
 >   verified: the Alembic migrations and the PostgreSQL-specific behaviour (run `pytest` against PostgreSQL, see
 >   *Testing*), and Firebase push notifications (need real credentials).
 > - **Flutter:** compiled and run, and tested by hand in December 2026. Web app: Admin and Teacher logins and
@@ -74,9 +74,9 @@ Against PostgreSQL (also exercises the Alembic migrations; **use a separate data
 set TEST_DATABASE_URL=postgresql+psycopg2://school_user:your-password@localhost:5432/school_test_db
 pytest
 ```
-`backend/tests/ops/` has 182 test functions covering each module's happy path, validation errors, and
+`backend/tests/ops/` has the tests covering each module's happy path, validation errors, and
 access control (401 without a token, 403 for the wrong role, 404 for another family's records).
-All 236 pass on SQLite. The PostgreSQL run (which also exercises the migrations) has not been done yet.
+All 219 backend tests pass on SQLite (run 2026-12-20). The PostgreSQL run (which also exercises the migrations) has not been done yet.
 
 ## Flutter apps
 Requires the Flutter SDK (written against 3.47) plus Android Studio for the Android app. `flutter doctor` must
